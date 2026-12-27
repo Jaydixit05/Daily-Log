@@ -9,30 +9,72 @@
   const DEFAULT_SUPABASE_KEY = 'sb_publishable_H3H0a2CpEChFZZ4FOpPOSQ_OwDEUsS3';
   const RING_CIRCUMFERENCE = 2 * Math.PI * 42; // 263.89
 
-  // Common foods lookup for optional auto-calculation (always manually editable)
+  // Comprehensive protein sources catalog (tagged by diet: veg | egg | nonveg, cat: high | dairy | indian | nuts)
   const FOOD_DB = [
-    { name: 'Cooked chicken breast', unit: 'g', perUnit: 0.31, defaultQty: 200, hint: '~31g protein / 100g' },
-    { name: 'Raw chicken breast', unit: 'g', perUnit: 0.225, defaultQty: 200, hint: '~22.5g protein / 100g' },
-    { name: 'Boiled eggs', unit: 'eggs', perUnit: 6.2, defaultQty: 5, hint: '~6.2g protein / egg' },
-    { name: 'Egg whites (boiled)', unit: 'eggs', perUnit: 3.6, defaultQty: 4, hint: '~3.6g protein / white' },
-    { name: 'Whey protein', unit: 'scoop', perUnit: 24, defaultQty: 1, hint: '~24g protein / scoop' },
-    { name: 'Paneer', unit: 'g', perUnit: 0.18, defaultQty: 100, hint: '~18g protein / 100g' },
-    { name: 'Soya chunks (dry)', unit: 'g', perUnit: 0.52, defaultQty: 50, hint: '~52g protein / 100g' },
-    { name: 'Greek yogurt', unit: 'g', perUnit: 0.1, defaultQty: 150, hint: '~10g protein / 100g' },
-    { name: 'Curd / Dahi', unit: 'g', perUnit: 0.04, defaultQty: 200, hint: '~4g protein / 100g' },
-    { name: 'Milk (toned)', unit: 'cup', perUnit: 8, defaultQty: 1, hint: '~8g protein / cup (240ml)' },
-    { name: 'Dal / Lentils (cooked)', unit: 'bowl', perUnit: 12, defaultQty: 1, hint: '~12g protein / bowl' },
-    { name: 'Chole / Chickpeas (cooked)', unit: 'g', perUnit: 0.09, defaultQty: 150, hint: '~9g protein / 100g' },
-    { name: 'Rajma (cooked)', unit: 'g', perUnit: 0.087, defaultQty: 150, hint: '~8.7g protein / 100g' },
-    { name: 'Tofu', unit: 'g', perUnit: 0.08, defaultQty: 150, hint: '~8g protein / 100g' },
-    { name: 'Fish fillet (cooked)', unit: 'g', perUnit: 0.22, defaultQty: 150, hint: '~22g protein / 100g' },
-    { name: 'Oats (dry)', unit: 'g', perUnit: 0.13, defaultQty: 60, hint: '~13g protein / 100g' },
-    { name: 'Peanut butter', unit: 'serving', perUnit: 8, defaultQty: 1, hint: '~8g protein / 2 tbsp' },
-    { name: 'Peanuts (roasted)', unit: 'g', perUnit: 0.26, defaultQty: 30, hint: '~26g protein / 100g' },
-    { name: 'Sprouts (moong)', unit: 'g', perUnit: 0.07, defaultQty: 100, hint: '~7g protein / 100g' },
-    { name: 'Roti / Chapati', unit: 'piece', perUnit: 3, defaultQty: 2, hint: '~3g protein / roti' },
-    { name: 'Rice (cooked)', unit: 'g', perUnit: 0.027, defaultQty: 150, hint: '~2.7g protein / 100g' }
+    // High Protein (Non-Veg)
+    { name: 'Cooked chicken breast', unit: 'g', perUnit: 0.31, defaultQty: 200, diet: 'nonveg', cat: 'high', hint: '~31g / 100g' },
+    { name: 'Raw chicken breast', unit: 'g', perUnit: 0.225, defaultQty: 200, diet: 'nonveg', cat: 'high', hint: '~22.5g / 100g' },
+    { name: 'Chicken thigh (cooked)', unit: 'g', perUnit: 0.26, defaultQty: 150, diet: 'nonveg', cat: 'high', hint: '~26g / 100g' },
+    { name: 'Fish fillet (cooked)', unit: 'g', perUnit: 0.22, defaultQty: 150, diet: 'nonveg', cat: 'high', hint: '~22g / 100g' },
+    { name: 'Salmon (cooked)', unit: 'g', perUnit: 0.25, defaultQty: 150, diet: 'nonveg', cat: 'high', hint: '~25g / 100g' },
+    { name: 'Prawns (cooked)', unit: 'g', perUnit: 0.24, defaultQty: 150, diet: 'nonveg', cat: 'high', hint: '~24g / 100g' },
+    { name: 'Tuna (canned in water)', unit: 'g', perUnit: 0.26, defaultQty: 100, diet: 'nonveg', cat: 'high', hint: '~26g / 100g' },
+    { name: 'Mutton (lean cooked)', unit: 'g', perUnit: 0.25, defaultQty: 120, diet: 'nonveg', cat: 'high', hint: '~25g / 100g' },
+    // Eggs
+    { name: 'Boiled eggs', unit: 'eggs', perUnit: 6.2, defaultQty: 5, diet: 'egg', cat: 'high', hint: '~6.2g / egg' },
+    { name: 'Egg whites (boiled)', unit: 'eggs', perUnit: 3.6, defaultQty: 4, diet: 'egg', cat: 'high', hint: '~3.6g / white' },
+    { name: 'Omelette (whole eggs)', unit: 'eggs', perUnit: 6.2, defaultQty: 3, diet: 'egg', cat: 'indian', hint: '~6.2g / egg' },
+    // High Protein (Veg)
+    { name: 'Soya chunks (dry)', unit: 'g', perUnit: 0.52, defaultQty: 50, diet: 'veg', cat: 'high', hint: '~52g / 100g' },
+    { name: 'Paneer', unit: 'g', perUnit: 0.18, defaultQty: 100, diet: 'veg', cat: 'high', hint: '~18g / 100g' },
+    { name: 'Low-fat paneer', unit: 'g', perUnit: 0.21, defaultQty: 100, diet: 'veg', cat: 'high', hint: '~21g / 100g' },
+    { name: 'Tofu', unit: 'g', perUnit: 0.12, defaultQty: 150, diet: 'veg', cat: 'high', hint: '~12g / 100g' },
+    { name: 'Tempeh', unit: 'g', perUnit: 0.19, defaultQty: 100, diet: 'veg', cat: 'high', hint: '~19g / 100g' },
+    // Dairy & Shakes (Veg)
+    { name: 'Whey protein', unit: 'scoop', perUnit: 24, defaultQty: 1, diet: 'veg', cat: 'dairy', hint: '~24g / scoop' },
+    { name: 'Plant / Pea protein', unit: 'scoop', perUnit: 24, defaultQty: 1, diet: 'veg', cat: 'dairy', hint: '~24g / scoop' },
+    { name: 'Greek yogurt', unit: 'g', perUnit: 0.1, defaultQty: 150, diet: 'veg', cat: 'dairy', hint: '~10g / 100g' },
+    { name: 'Curd / Dahi', unit: 'g', perUnit: 0.04, defaultQty: 200, diet: 'veg', cat: 'dairy', hint: '~4g / 100g' },
+    { name: 'Milk (toned)', unit: 'cup', perUnit: 8, defaultQty: 1, diet: 'veg', cat: 'dairy', hint: '~8g / cup (240ml)' },
+    { name: 'Buttermilk (Chaas)', unit: 'cup', perUnit: 4, defaultQty: 1, diet: 'veg', cat: 'dairy', hint: '~4g / glass' },
+    { name: 'Cheese slice / cube', unit: 'piece', perUnit: 5, defaultQty: 1, diet: 'veg', cat: 'dairy', hint: '~5g / slice' },
+    // Indian Meals & Legumes (Veg)
+    { name: 'Dal / Lentils (cooked)', unit: 'bowl', perUnit: 12, defaultQty: 1, diet: 'veg', cat: 'indian', hint: '~12g / bowl' },
+    { name: 'Moong dal (cooked)', unit: 'bowl', perUnit: 13, defaultQty: 1, diet: 'veg', cat: 'indian', hint: '~13g / bowl' },
+    { name: 'Chole / Chickpeas (cooked)', unit: 'g', perUnit: 0.09, defaultQty: 150, diet: 'veg', cat: 'indian', hint: '~9g / 100g' },
+    { name: 'Rajma (cooked)', unit: 'g', perUnit: 0.087, defaultQty: 150, diet: 'veg', cat: 'indian', hint: '~8.7g / 100g' },
+    { name: 'Sprouts (moong)', unit: 'g', perUnit: 0.07, defaultQty: 100, diet: 'veg', cat: 'indian', hint: '~7g / 100g' },
+    { name: 'Besan chilla', unit: 'piece', perUnit: 7, defaultQty: 2, diet: 'veg', cat: 'indian', hint: '~7g / chilla' },
+    { name: 'Roasted chana (sattu)', unit: 'g', perUnit: 0.2, defaultQty: 50, diet: 'veg', cat: 'indian', hint: '~20g / 100g' },
+    { name: 'Roti / Chapati', unit: 'piece', perUnit: 3, defaultQty: 2, diet: 'veg', cat: 'indian', hint: '~3g / roti' },
+    { name: 'Idli', unit: 'piece', perUnit: 2.5, defaultQty: 3, diet: 'veg', cat: 'indian', hint: '~2.5g / idli' },
+    { name: 'Oats (dry)', unit: 'g', perUnit: 0.13, defaultQty: 60, diet: 'veg', cat: 'indian', hint: '~13g / 100g' },
+    { name: 'Quinoa (cooked)', unit: 'g', perUnit: 0.044, defaultQty: 150, diet: 'veg', cat: 'indian', hint: '~4.4g / 100g' },
+    { name: 'Rice (cooked)', unit: 'g', perUnit: 0.027, defaultQty: 150, diet: 'veg', cat: 'indian', hint: '~2.7g / 100g' },
+    // Nuts & Seeds (Veg)
+    { name: 'Peanuts (roasted)', unit: 'g', perUnit: 0.26, defaultQty: 30, diet: 'veg', cat: 'nuts', hint: '~26g / 100g' },
+    { name: 'Peanut butter', unit: 'serving', perUnit: 8, defaultQty: 1, diet: 'veg', cat: 'nuts', hint: '~8g / 2 tbsp' },
+    { name: 'Almonds', unit: 'g', perUnit: 0.21, defaultQty: 30, diet: 'veg', cat: 'nuts', hint: '~21g / 100g' },
+    { name: 'Pumpkin seeds', unit: 'g', perUnit: 0.3, defaultQty: 20, diet: 'veg', cat: 'nuts', hint: '~30g / 100g' },
+    { name: 'Chia seeds', unit: 'g', perUnit: 0.17, defaultQty: 20, diet: 'veg', cat: 'nuts', hint: '~17g / 100g' }
   ];
+
+  function isFoodAllowed(item, diet = state.settings.diet || 'nonveg') {
+    if (!item || !item.diet) return true;
+    if (diet === 'veg') return item.diet === 'veg';
+    if (diet === 'egg') return item.diet === 'veg' || item.diet === 'egg';
+    return true;
+  }
+
+  function isPresetAllowed(preset, diet = state.settings.diet || 'nonveg') {
+    if (diet === 'nonveg') return true;
+    const lower = (preset.name || '').toLowerCase();
+    const match = FOOD_DB.find((f) => f.name.toLowerCase() === lower);
+    if (match) return isFoodAllowed(match, diet);
+    if (diet === 'veg' && /(chicken|fish|mutton|prawn|tuna|salmon|meat|egg|omelette)/.test(lower)) return false;
+    if (diet === 'egg' && /(chicken|fish|mutton|prawn|tuna|salmon|meat)/.test(lower)) return false;
+    return true;
+  }
 
   // Utility helpers
   const pad = (n) => String(n).padStart(2, '0');
@@ -124,21 +166,27 @@
       meals: [],
       notes: [],
       goals: [],
+      water: {}, // { 'YYYY-MM-DD': ml }
       presets: [
-        { id: 'preset-eggs', name: 'Boiled eggs', qty: 5, unit: 'eggs', protein: 31, slot: 'Breakfast' },
-        { id: 'preset-chicken', name: 'Cooked chicken breast', qty: 200, unit: 'g', protein: 62, slot: 'Lunch' }
+        { id: 'preset-eggs', name: 'Boiled eggs', qty: 5, unit: 'eggs', protein: 31, slot: 'Breakfast', diet: 'egg' },
+        { id: 'preset-chicken', name: 'Cooked chicken breast', qty: 200, unit: 'g', protein: 62, slot: 'Lunch', diet: 'nonveg' }
       ],
       reminders: [
-        { id: 'rem-morning', time: '09:00', label: 'Morning eggs — log 5 boiled eggs', enabled: true },
-        { id: 'rem-lunch', time: '13:30', label: 'Lunch protein — log 200g chicken breast', enabled: true },
-        { id: 'rem-evening', time: '21:00', label: 'Daily check-in — log meals & expenses', enabled: true }
+        { id: 'rem-morning', time: '09:00', label: 'Morning protein — log breakfast meal', enabled: true },
+        { id: 'rem-lunch', time: '13:30', label: 'Lunch protein — log main meal', enabled: true },
+        { id: 'rem-evening', time: '21:00', label: 'Daily check-in — log meals, water & expenses', enabled: true }
       ],
       settings: {
+        name: '',
         bodyWeightKg: 78,
+        diet: 'nonveg', // 'veg' | 'egg' | 'nonveg'
         proteinGoal: 120,
+        waterGoalMl: 3000,
         dailyBudget: '',
         currency: '₹',
         accent: 'emerald',
+        onboardingDone: false,
+        proteinGuideDismissed: false,
         theme: window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
       },
       firedReminders: {}, // { 'YYYY-MM-DD': { 'remId': true } }
@@ -157,6 +205,7 @@
         meals: Array.isArray(parsed.meals) ? parsed.meals : [],
         notes: Array.isArray(parsed.notes) ? parsed.notes : [],
         goals: Array.isArray(parsed.goals) ? parsed.goals : [],
+        water: parsed.water && typeof parsed.water === 'object' ? parsed.water : {},
         presets: Array.isArray(parsed.presets) ? parsed.presets : base.presets,
         reminders: Array.isArray(parsed.reminders) ? parsed.reminders : base.reminders,
         settings: { ...base.settings, ...(parsed.settings || {}) },
@@ -171,10 +220,13 @@
   let state = loadState();
   let activeView = 'dashboard';
   let activeDate = getLocalDateStr();
+  let analysisMonth = activeDate.slice(0, 7); // 'YYYY-MM'
   let expRange = 'day';
   let expSearchQuery = '';
   let noteRange = 'all';
   let noteSearchQuery = '';
+  let catalogCategory = 'all';
+  let catalogSearchQuery = '';
   let toastTimer = null;
   let undoCallback = null;
   let currentDueReminder = null;
@@ -316,10 +368,45 @@
   $('themeToggleDesktop').addEventListener('click', toggleTheme);
   $('themeToggleMobile').addEventListener('click', toggleTheme);
 
-  // Food autocomplete
+  // Food autocomplete (filtered strictly to user's diet preference)
+  const UNIT_META = {
+    g:       { label: 'Weight (grams)',    suffix: 'g',     placeholder: 'e.g., 200', chips: [50, 100, 150, 200, 250] },
+    eggs:    { label: 'Number of eggs',    suffix: 'eggs',  placeholder: 'e.g., 5',   chips: [1, 2, 3, 4, 5, 6] },
+    scoop:   { label: 'Number of scoops',  suffix: 'scoop', placeholder: 'e.g., 1',   chips: [0.5, 1, 1.5, 2] },
+    bowl:    { label: 'Number of bowls',   suffix: 'bowl',  placeholder: 'e.g., 1',   chips: [0.5, 1, 2, 3] },
+    cup:     { label: 'Number of cups',    suffix: 'cup',   placeholder: 'e.g., 1',   chips: [0.5, 1, 2] },
+    piece:   { label: 'Number of pieces',  suffix: 'pcs',   placeholder: 'e.g., 2',   chips: [1, 2, 3, 4] },
+    serving: { label: 'Servings',          suffix: 'srv',   placeholder: 'e.g., 1',   chips: [0.5, 1, 2] }
+  };
+
+  function updateQtyUI() {
+    const unit = $('mealUnit').value || 'g';
+    const meta = UNIT_META[unit] || UNIT_META.serving;
+    const lbl = $('mealQtyLabel');
+    const suf = $('mealQtySuffix');
+    const inp = $('mealQty');
+    const chipsEl = $('mealQtyChips');
+    if (lbl) lbl.textContent = meta.label;
+    if (suf) suf.textContent = meta.suffix;
+    if (inp) inp.placeholder = meta.placeholder;
+    if (chipsEl) {
+      chipsEl.innerHTML = meta.chips.map((v) =>
+        `<button class="qty-chip" data-qty-chip="${v}" type="button">${v}${unit === 'g' ? 'g' : ''}</button>`
+      ).join('');
+      chipsEl.querySelectorAll('[data-qty-chip]').forEach((b) => {
+        b.addEventListener('click', () => {
+          $('mealQty').value = b.dataset.qtyChip;
+          updateAutoProtein(false);
+        });
+      });
+    }
+  }
+
   function populateFoodDatalist() {
     const dl = $('foodSuggestions');
-    dl.innerHTML = FOOD_DB.map((f) => `<option value="${escapeHtml(f.name)}">${escapeHtml(f.hint)}</option>`).join('');
+    const diet = state.settings.diet || 'nonveg';
+    const allowed = FOOD_DB.filter((f) => isFoodAllowed(f, diet));
+    dl.innerHTML = allowed.map((f) => `<option value="${escapeHtml(f.name)}">${escapeHtml(f.hint)}</option>`).join('');
   }
 
   function findFoodMatch(name) {
@@ -332,6 +419,7 @@
     const match = findFoodMatch($('mealName').value);
     const hint = $('foodAutoHint');
     if (!match) {
+      updateQtyUI();
       hint.textContent = 'Pick a common food or type anything — protein is editable.';
       return;
     }
@@ -339,11 +427,13 @@
       $('mealQty').value = match.defaultQty;
       $('mealUnit').value = match.unit;
     }
+    updateQtyUI();
     const qty = parseFloat($('mealQty').value);
     const unit = $('mealUnit').value;
     if (!Number.isNaN(qty) && qty > 0 && unit === match.unit) {
-      $('mealProtein').value = round1(qty * match.perUnit);
-      hint.textContent = `Auto-estimated (${match.hint}). Feel free to adjust.`;
+      const est = round1(qty * match.perUnit);
+      $('mealProtein').value = est;
+      hint.textContent = `${qty}${unit === 'g' ? 'g' : ` ${unit}`} × ${round1(match.perUnit * (unit === 'g' ? 100 : 1))}g${unit === 'g' ? '/100g' : `/${unit}`} ≈ ${est}g protein.`;
     } else {
       hint.textContent = `Reference: ${match.hint}. Enter exact grams manually.`;
     }
@@ -352,6 +442,408 @@
   $('mealName').addEventListener('input', () => updateAutoProtein(true));
   $('mealQty').addEventListener('input', () => updateAutoProtein(false));
   $('mealUnit').addEventListener('change', () => updateAutoProtein(false));
+
+  // Water Intake Tracker
+  function fmtLiters(ml) {
+    const val = (Number(ml) || 0) / 1000;
+    return `${val % 1 === 0 ? val.toFixed(1) : val.toFixed(2)} L`;
+  }
+
+  function addWater(deltaMl) {
+    if (!state.water || typeof state.water !== 'object') state.water = {};
+    const cur = Number(state.water[activeDate]) || 0;
+    const next = Math.max(0, Math.min(15000, cur + deltaMl));
+    state.water[activeDate] = next;
+    saveState();
+    renderWater();
+    renderDashboard();
+    showToast(deltaMl > 0 ? `💧 Added ${deltaMl >= 1000 ? `${deltaMl / 1000}L` : `${deltaMl}ml`} water` : `Removed ${Math.abs(deltaMl)}ml water`);
+  }
+
+  document.querySelectorAll('[data-add-water]').forEach((btn) => {
+    btn.addEventListener('click', () => addWater(Number(btn.dataset.addWater) || 0));
+  });
+
+  function renderWater() {
+    const ml = Number((state.water && state.water[activeDate]) || 0);
+    const goalMl = Math.max(500, Number(state.settings.waterGoalMl) || 3000);
+    const pct = Math.min(100, Math.round((ml / goalMl) * 100));
+    const curEl = $('waterCurrent');
+    if (curEl) curEl.textContent = fmtLiters(ml);
+    const goalEl = $('waterGoalLabel');
+    if (goalEl) goalEl.textContent = fmtLiters(goalMl);
+    const pill = $('waterPctPill');
+    if (pill) pill.textContent = `${pct}%`;
+    const bar = $('waterBar');
+    if (bar) bar.style.width = `${pct}%`;
+    const dashWater = $('dashWaterMeta');
+    if (dashWater) dashWater.textContent = `💧 ${fmtLiters(ml)} / ${fmtLiters(goalMl)}`;
+  }
+
+  // Protein Sources Catalog Browser
+  function logFoodFromCatalog(food) {
+    const protein = round1(food.defaultQty * food.perUnit);
+    const defaultSlot = food.cat === 'dairy' ? 'Snack' : (food.diet === 'egg' ? 'Breakfast' : 'Lunch');
+    state.meals.unshift({
+      id: uid(),
+      presetId: null,
+      name: food.name,
+      qty: food.defaultQty,
+      unit: food.unit,
+      protein,
+      slot: defaultSlot,
+      notes: 'Added from protein catalog',
+      date: activeDate,
+      time: formatTimeNow(),
+      createdAt: Date.now()
+    });
+    saveState();
+    renderAll();
+    showToast(`Logged ${food.name} (+${fmtGrams(protein)})`);
+  }
+
+  function addCatalogToStaples(food) {
+    const exists = state.presets.some((p) => p.name.toLowerCase() === food.name.toLowerCase());
+    if (exists) {
+      showToast(`"${food.name}" is already in your checklist`);
+      return;
+    }
+    const protein = round1(food.defaultQty * food.perUnit);
+    const defaultSlot = food.diet === 'egg' ? 'Breakfast' : (food.cat === 'dairy' ? 'Snack' : 'Lunch');
+    state.presets.push({
+      id: uid(),
+      name: food.name,
+      qty: food.defaultQty,
+      unit: food.unit,
+      protein,
+      slot: defaultSlot,
+      diet: food.diet
+    });
+    saveState();
+    renderAll();
+    showToast(`Saved "${food.name}" to your daily checklist!`);
+  }
+
+  function renderProteinCatalog() {
+    const grid = $('proteinCatalog');
+    if (!grid) return;
+    const diet = state.settings.diet || 'nonveg';
+    const dietLabel = diet === 'veg' ? 'Pure Veg' : diet === 'egg' ? 'Veg + Eggs' : 'Non-Veg (All)';
+    const sub = $('catalogSub');
+    if (sub) sub.textContent = `Showing ${dietLabel} sources — tap + Log or save as a daily staple.`;
+    const lbl = $('proDietLabel');
+    if (lbl) lbl.textContent = dietLabel;
+
+    const list = FOOD_DB.filter((f) => {
+      if (!isFoodAllowed(f, diet)) return false;
+      if (catalogCategory !== 'all' && f.cat !== catalogCategory) return false;
+      if (catalogSearchQuery && !f.name.toLowerCase().includes(catalogSearchQuery)) return false;
+      return true;
+    });
+
+    if (list.length === 0) {
+      grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">No matching ${dietLabel} foods found. Use the manual form on the left to add any custom food!</div>`;
+      return;
+    }
+
+    grid.innerHTML = list.map((f) => {
+      const est = round1(f.defaultQty * f.perUnit);
+      const badgeLabel = f.diet === 'veg' ? 'Veg' : f.diet === 'egg' ? 'Egg' : 'Non-Veg';
+      return `
+        <div class="catalog-item">
+          <div class="catalog-top">
+            <div class="catalog-name">${escapeHtml(f.name)}</div>
+            <span class="diet-badge ${f.diet}">${badgeLabel}</span>
+          </div>
+          <div class="catalog-meta">${f.defaultQty}${f.unit === 'g' ? 'g' : ` ${f.unit}`} → <strong>${fmtGrams(est)} protein</strong> · ${escapeHtml(f.hint)}</div>
+          <div class="catalog-btns">
+            <button class="btn btn-teal btn-sm" style="flex:1;padding:5px 8px;font-size:0.75rem;" data-cat-log="${escapeHtml(f.name)}" type="button">+ Log</button>
+            <button class="btn btn-ghost btn-sm" style="padding:5px 8px;font-size:0.75rem;" data-cat-staple="${escapeHtml(f.name)}" type="button">+ Staple</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    grid.querySelectorAll('[data-cat-log]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const f = FOOD_DB.find((x) => x.name === b.dataset.catLog);
+        if (f) logFoodFromCatalog(f);
+      });
+    });
+    grid.querySelectorAll('[data-cat-staple]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const f = FOOD_DB.find((x) => x.name === b.dataset.catStaple);
+        if (f) addCatalogToStaples(f);
+      });
+    });
+  }
+
+  document.querySelectorAll('[data-cat]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      catalogCategory = btn.dataset.cat;
+      document.querySelectorAll('[data-cat]').forEach((b) => b.classList.toggle('active', b === btn));
+      renderProteinCatalog();
+    });
+  });
+
+  if ($('catalogSearch')) {
+    $('catalogSearch').addEventListener('input', (e) => {
+      catalogSearchQuery = e.target.value.trim().toLowerCase();
+      renderProteinCatalog();
+    });
+  }
+
+  // One-time Protein Guide dismiss
+  if ($('dismissProteinGuideBtn')) {
+    $('dismissProteinGuideBtn').addEventListener('click', () => {
+      state.settings.proteinGuideDismissed = true;
+      saveState();
+      $('proteinGuideCard').hidden = true;
+    });
+  }
+
+  // Monthly Expense Analysis
+  function shiftMonthStr(ym, delta) {
+    const [y, m] = ym.split('-').map(Number);
+    const dt = new Date(y, m - 1 + delta, 1);
+    return `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}`;
+  }
+
+  function formatMonthLabel(ym) {
+    const [y, m] = ym.split('-').map(Number);
+    return new Date(y, m - 1, 1).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' });
+  }
+
+  if ($('prevMonthBtn')) {
+    $('prevMonthBtn').addEventListener('click', () => {
+      analysisMonth = shiftMonthStr(analysisMonth, -1);
+      renderMonthlyAnalysis();
+    });
+  }
+  if ($('nextMonthBtn')) {
+    $('nextMonthBtn').addEventListener('click', () => {
+      analysisMonth = shiftMonthStr(analysisMonth, 1);
+      renderMonthlyAnalysis();
+    });
+  }
+  if ($('exportMonthCsvBtn')) {
+    $('exportMonthCsvBtn').addEventListener('click', () => {
+      const monthExp = state.expenses.filter((e) => e.date.startsWith(analysisMonth)).sort((a, b) => a.date.localeCompare(b.date));
+      const rows = [['Date', 'Time', 'Title', 'Amount', 'Description']];
+      monthExp.forEach((e) => rows.push([e.date, e.time || '', e.title, e.amount, e.description || '']));
+      downloadFile(`dailylog-expenses-${analysisMonth}.csv`, rows.map((r) => r.map(csvCell).join(',')).join('\r\n'), 'text/csv;charset=utf-8');
+      showToast(`Exported ${formatMonthLabel(analysisMonth)} expenses`);
+    });
+  }
+
+  function renderMonthlyAnalysis() {
+    const lbl = $('analysisMonthLabel');
+    if (!lbl) return;
+    lbl.textContent = formatMonthLabel(analysisMonth);
+
+    const [y, m] = analysisMonth.split('-').map(Number);
+    const daysInMonth = new Date(y, m, 0).getDate();
+    const today = getLocalDateStr();
+    const isCurrentMonth = today.startsWith(analysisMonth);
+    const elapsedDays = isCurrentMonth ? Math.max(1, Number(today.slice(8, 10))) : daysInMonth;
+
+    const monthExp = state.expenses.filter((e) => e.date.startsWith(analysisMonth));
+    const total = round2(monthExp.reduce((s, e) => s + (Number(e.amount) || 0), 0));
+    const avg = round2(total / elapsedDays);
+
+    const byDay = {};
+    for (let d = 1; d <= daysInMonth; d++) byDay[d] = 0;
+    monthExp.forEach((e) => {
+      const dayNum = Number(e.date.slice(8, 10));
+      byDay[dayNum] = round2((byDay[dayNum] || 0) + (Number(e.amount) || 0));
+    });
+
+    let maxVal = 0;
+    let maxDay = 0;
+    for (let d = 1; d <= daysInMonth; d++) {
+      if (byDay[d] > maxVal) {
+        maxVal = byDay[d];
+        maxDay = d;
+      }
+    }
+
+    $('mKpiTotal').textContent = fmtMoney(total);
+    $('mKpiAvg').textContent = fmtMoney(avg);
+    $('mKpiMax').textContent = maxVal > 0 ? fmtMoney(maxVal) : fmtMoney(0);
+    $('mKpiMaxDay').textContent = maxDay > 0 ? `${maxDay} ${formatMonthLabel(analysisMonth).split(' ')[0]}` : '—';
+    $('mKpiCount').textContent = String(monthExp.length);
+
+    const dailyBudget = parseFloat(state.settings.dailyBudget);
+    if (dailyBudget > 0) {
+      const mBudget = dailyBudget * daysInMonth;
+      const bPct = Math.round((total / mBudget) * 100);
+      $('mKpiBudget').textContent = `${bPct}% of ${fmtCompactMoney(mBudget)}/mo`;
+    } else {
+      $('mKpiBudget').textContent = 'No limit set';
+    }
+
+    const barMax = Math.max(100, maxVal);
+    const barsEl = $('monthBarsChart');
+    barsEl.innerHTML = Array.from({ length: daysInMonth }, (_, idx) => {
+      const d = idx + 1;
+      const ds = `${analysisMonth}-${pad(d)}`;
+      const v = byDay[d] || 0;
+      const h = v > 0 ? Math.max(8, Math.round((v / barMax) * 100)) : 3;
+      const showNum = d === 1 || d % 5 === 0 || d === daysInMonth || ds === activeDate;
+      return `
+        <div class="mbar-col ${v === 0 ? 'empty' : ''} ${ds === activeDate ? 'active' : ''}" data-month-date="${ds}" title="${ds}: ${fmtMoney(v)}">
+          <div class="mbar-fill" style="height:${h}%"></div>
+          <span class="mbar-day">${showNum ? d : ''}</span>
+        </div>
+      `;
+    }).join('');
+    barsEl.querySelectorAll('[data-month-date]').forEach((col) => {
+      col.addEventListener('click', () => setActiveDate(col.dataset.monthDate));
+    });
+
+    // Top Spending Breakdown (grouped by normalized title)
+    const groups = {};
+    monthExp.forEach((e) => {
+      const key = (e.title || 'Other').trim();
+      const norm = key.toLowerCase();
+      if (!groups[norm]) groups[norm] = { label: key, total: 0, count: 0 };
+      groups[norm].total = round2(groups[norm].total + (Number(e.amount) || 0));
+      groups[norm].count += 1;
+    });
+    const top = Object.values(groups).sort((a, b) => b.total - a.total).slice(0, 5);
+    const topEl = $('topSpendsList');
+    if (top.length === 0) {
+      topEl.innerHTML = `<div class="empty-state">No expenses recorded in ${formatMonthLabel(analysisMonth)} yet.</div>`;
+    } else {
+      topEl.innerHTML = top.map((g) => {
+        const pct = total > 0 ? Math.round((g.total / total) * 100) : 0;
+        return `
+          <div class="top-spend-row">
+            <div class="top-spend-head">
+              <span>${escapeHtml(g.label)} <span class="subtle-text">(${g.count}×)</span></span>
+              <span>${fmtMoney(g.total)} · ${pct}%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill indigo" style="width:${Math.max(4, pct)}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+  }
+
+  // One-Time Onboarding Wizard
+  let onbDiet = 'nonveg';
+  let onbStep = 1;
+
+  function showOnboarding() {
+    onbDiet = state.settings.diet || 'nonveg';
+    $('onbName').value = state.settings.name || '';
+    $('onbWeight').value = state.settings.bodyWeightKg || 78;
+    $('onbProteinGoal').value = state.settings.proteinGoal || 120;
+    $('onbWaterGoal').value = ((state.settings.waterGoalMl || 3000) / 1000).toString();
+    $('onbBudget').value = state.settings.dailyBudget || '';
+    document.querySelectorAll('[data-onb-diet]').forEach((b) => b.classList.toggle('active', b.dataset.onbDiet === onbDiet));
+    document.querySelectorAll('[data-onb-theme]').forEach((b) => b.classList.toggle('active', b.dataset.onbTheme === (state.settings.theme || 'light')));
+    updateOnbProteinHint();
+    setOnbStep(1);
+    $('onboardingOverlay').hidden = false;
+  }
+
+  function setOnbStep(step) {
+    onbStep = step;
+    [1, 2, 3].forEach((n) => {
+      const el = $(`onbStep${n}`);
+      if (el) el.hidden = n !== step;
+    });
+    document.querySelectorAll('[data-onb-dot]').forEach((dot) => {
+      dot.classList.toggle('active', Number(dot.dataset.onbDot) <= step);
+    });
+  }
+
+  function updateOnbProteinHint() {
+    const wt = parseFloat($('onbWeight').value) || 0;
+    if (wt > 0) {
+      const low = Math.round(wt * 1.4);
+      const mid = Math.round(wt * 1.55);
+      $('onbProteinHint').textContent = `Recommended for ${wt} kg: ~${low}g–${Math.round(wt * 1.8)}g/day (auto-suggested ${mid}g).`;
+    }
+  }
+
+  if ($('onbWeight')) {
+    $('onbWeight').addEventListener('input', () => {
+      const wt = parseFloat($('onbWeight').value) || 0;
+      if (wt >= 25) $('onbProteinGoal').value = Math.round(wt * 1.55);
+      updateOnbProteinHint();
+    });
+  }
+
+  document.querySelectorAll('[data-onb-diet]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      onbDiet = btn.dataset.onbDiet;
+      document.querySelectorAll('[data-onb-diet]').forEach((b) => b.classList.toggle('active', b === btn));
+    });
+  });
+
+  document.querySelectorAll('[data-onb-theme]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.settings.theme = btn.dataset.onbTheme;
+      document.querySelectorAll('[data-onb-theme]').forEach((b) => b.classList.toggle('active', b === btn));
+      applyTheme();
+    });
+  });
+
+  function applyStarterStaplesForDiet(diet) {
+    if (diet === 'veg') {
+      state.presets = [
+        { id: 'preset-paneer', name: 'Paneer', qty: 150, unit: 'g', protein: 27, slot: 'Lunch', diet: 'veg' },
+        { id: 'preset-soya', name: 'Soya chunks (dry)', qty: 50, unit: 'g', protein: 26, slot: 'Dinner', diet: 'veg' },
+        { id: 'preset-whey', name: 'Whey protein', qty: 1, unit: 'scoop', protein: 24, slot: 'Snack', diet: 'veg' }
+      ];
+    } else if (diet === 'egg') {
+      state.presets = [
+        { id: 'preset-eggs', name: 'Boiled eggs', qty: 5, unit: 'eggs', protein: 31, slot: 'Breakfast', diet: 'egg' },
+        { id: 'preset-paneer', name: 'Paneer', qty: 150, unit: 'g', protein: 27, slot: 'Lunch', diet: 'veg' }
+      ];
+    } else {
+      state.presets = [
+        { id: 'preset-eggs', name: 'Boiled eggs', qty: 5, unit: 'eggs', protein: 31, slot: 'Breakfast', diet: 'egg' },
+        { id: 'preset-chicken', name: 'Cooked chicken breast', qty: 200, unit: 'g', protein: 62, slot: 'Lunch', diet: 'nonveg' }
+      ];
+    }
+  }
+
+  function finishOnboarding(skipped = false) {
+    if (!skipped) {
+      const prevDiet = state.settings.diet;
+      state.settings.name = $('onbName').value.trim();
+      state.settings.bodyWeightKg = Math.max(25, parseFloat($('onbWeight').value) || 78);
+      state.settings.diet = onbDiet;
+      state.settings.proteinGoal = Math.max(20, parseInt($('onbProteinGoal').value, 10) || 120);
+      state.settings.waterGoalMl = Math.round(Math.max(0.5, parseFloat($('onbWaterGoal').value) || 3) * 1000);
+      const bRaw = $('onbBudget').value.trim();
+      state.settings.dailyBudget = bRaw ? Math.max(0, parseFloat(bRaw)) : '';
+      if (state.meals.length === 0 && (prevDiet !== onbDiet || state.presets.length === 0)) {
+        applyStarterStaplesForDiet(onbDiet);
+      }
+    }
+    state.settings.onboardingDone = true;
+    saveState();
+    applyTheme();
+    syncSettingsForm();
+    populateFoodDatalist();
+    $('onboardingOverlay').hidden = true;
+    renderAll();
+    showToast(skipped ? 'Setup skipped — customize anytime in Settings.' : 'Welcome to DailyLog! All set.');
+  }
+
+  if ($('onbNext1Btn')) $('onbNext1Btn').addEventListener('click', () => setOnbStep(2));
+  if ($('onbBack2Btn')) $('onbBack2Btn').addEventListener('click', () => setOnbStep(1));
+  if ($('onbNext2Btn')) $('onbNext2Btn').addEventListener('click', () => setOnbStep(3));
+  if ($('onbBack3Btn')) $('onbBack3Btn').addEventListener('click', () => setOnbStep(2));
+  if ($('onbSkipBtn')) $('onbSkipBtn').addEventListener('click', () => finishOnboarding(true));
+  if ($('onbFinishBtn')) $('onbFinishBtn').addEventListener('click', () => finishOnboarding(false));
+  if ($('rerunOnboardingBtn')) $('rerunOnboardingBtn').addEventListener('click', showOnboarding);
 
   // Expenses CRUD
   function resetExpenseForm() {
@@ -477,8 +969,9 @@
   function resetMealForm() {
     $('mealForm').reset();
     $('mealEditId').value = '';
-    $('mealQty').value = '1';
-    $('mealUnit').value = 'serving';
+    $('mealQty').value = '100';
+    $('mealUnit').value = 'g';
+    updateQtyUI();
     $('mealDate').value = activeDate;
     $('mealFormTitle').textContent = 'Log Meal Manually';
     $('mealSubmitBtn').textContent = 'Log Meal';
@@ -1197,6 +1690,7 @@
           meals: Array.isArray(parsed.meals) ? parsed.meals : [],
           notes: Array.isArray(parsed.notes) ? parsed.notes : [],
           goals: Array.isArray(parsed.goals) ? parsed.goals : [],
+          water: parsed.water && typeof parsed.water === 'object' ? parsed.water : {},
           presets: Array.isArray(parsed.presets) ? parsed.presets : base.presets,
           reminders: Array.isArray(parsed.reminders) ? parsed.reminders : base.reminders,
           settings: { ...base.settings, ...(parsed.settings || {}) },
@@ -1230,6 +1724,8 @@
   function syncSettingsForm() {
     $('setBodyWeight').value = state.settings.bodyWeightKg || 78;
     $('setProteinGoal').value = state.settings.proteinGoal || 120;
+    if ($('setDiet')) $('setDiet').value = state.settings.diet || 'nonveg';
+    if ($('setWaterGoal')) $('setWaterGoal').value = ((state.settings.waterGoalMl || 3000) / 1000).toString();
     $('setDailyBudget').value = state.settings.dailyBudget || '';
     $('setCurrency').value = state.settings.currency || '₹';
     $('setTheme').value = state.settings.theme || 'light';
@@ -1265,6 +1761,8 @@
     e.preventDefault();
     const bodyWeightKg = Math.max(20, parseFloat($('setBodyWeight').value) || 78);
     const goal = Math.max(10, parseInt($('setProteinGoal').value, 10) || 120);
+    const diet = $('setDiet') ? $('setDiet').value : (state.settings.diet || 'nonveg');
+    const waterGoalMl = $('setWaterGoal') ? Math.round(Math.max(0.5, parseFloat($('setWaterGoal').value) || 3) * 1000) : (state.settings.waterGoalMl || 3000);
     const budgetRaw = $('setDailyBudget').value.trim();
     const currency = $('setCurrency').value.trim() || '₹';
     const theme = $('setTheme').value === 'dark' ? 'dark' : 'light';
@@ -1272,7 +1770,9 @@
     state.settings = {
       ...state.settings,
       bodyWeightKg,
+      diet,
       proteinGoal: goal,
+      waterGoalMl,
       dailyBudget: budgetRaw ? Math.max(0, parseFloat(budgetRaw)) : '',
       currency,
       theme
@@ -1280,6 +1780,7 @@
     saveState();
     applyTheme();
     syncSettingsForm();
+    populateFoodDatalist();
     renderAll();
     showToast('Preferences saved');
   });
@@ -1295,12 +1796,14 @@
 
   function renderChecklist(containerId, dayMeals, allowManage) {
     const container = $(containerId);
-    if (state.presets.length === 0) {
-      container.innerHTML = `<div class="empty-state">No daily meal staples yet. Add items like chicken breast or boiled eggs for one-tap logging.</div>`;
+    const diet = state.settings.diet || 'nonveg';
+    const visiblePresets = state.presets.filter((p) => isPresetAllowed(p, diet));
+    if (visiblePresets.length === 0) {
+      container.innerHTML = `<div class="empty-state">No ${diet === 'veg' ? 'Veg ' : ''}daily meal staples yet. Pick from the Protein Sources Catalog below and tap "+ Staple"!</div>`;
       return;
     }
 
-    container.innerHTML = state.presets.map((p) => {
+    container.innerHTML = visiblePresets.map((p) => {
       const loggedCount = dayMeals.filter((m) =>
         m.presetId === p.id || m.name.toLowerCase() === p.name.toLowerCase()
       ).length;
@@ -1496,9 +1999,11 @@
     $('dashProteinRemaining').textContent = remaining > 0 ? `${fmtGrams(remaining)} left to reach goal` : 'Daily protein goal reached! 🎉';
     $('dashMealCount').textContent = `${dayMeals.length} ${dayMeals.length === 1 ? 'meal' : 'meals'} logged`;
 
-    // Checklist & recent
+    // Checklist, water, charts & monthly analysis
     renderChecklist('dashChecklist', dayMeals, false);
+    renderWater();
     render7DayCharts();
+    renderMonthlyAnalysis();
 
     const dashExpList = $('dashExpenseList');
     dashExpList.innerHTML = dayExp.length
@@ -1572,7 +2077,12 @@
     $('proHeroBar').style.width = `${Math.min(100, rawPct)}%`;
     $('mealListSub').textContent = `${dayMeals.length} ${dayMeals.length === 1 ? 'entry' : 'entries'} · ${fmtGrams(protein)} total`;
 
+    const guideCard = $('proteinGuideCard');
+    if (guideCard) guideCard.hidden = Boolean(state.settings.proteinGuideDismissed);
+
+    renderWater();
     renderChecklist('proteinChecklist', dayMeals, true);
+    renderProteinCatalog();
 
     const list = $('mealList');
     if (dayMeals.length === 0) {
@@ -1793,6 +2303,7 @@
       meals: Array.isArray(remote.meals) ? remote.meals : [],
       notes: Array.isArray(remote.notes) ? remote.notes : [],
       goals: Array.isArray(remote.goals) ? remote.goals : [],
+      water: remote.water && typeof remote.water === 'object' ? remote.water : {},
       presets: Array.isArray(remote.presets) ? remote.presets : base.presets,
       reminders: Array.isArray(remote.reminders) ? remote.reminders : base.reminders,
       settings: { ...base.settings, ...(remote.settings || {}) },
@@ -1931,7 +2442,9 @@
         if (currentUser && currentUser.id !== prevId) {
           localStorage.removeItem(GUEST_MODE_KEY);
           hideAuthOverlay();
-          pullFromCloud();
+          pullFromCloud().then(() => {
+            if (!state.settings.onboardingDone) showOnboarding();
+          });
           subscribeRealtime();
         } else if (!currentUser) {
           syncStatus = 'offline';
@@ -2065,7 +2578,8 @@
   $('continueOfflineBtn').addEventListener('click', () => {
     localStorage.setItem(GUEST_MODE_KEY, '1');
     hideAuthOverlay();
-    showToast('Using DailyLog offline on this device');
+    if (!state.settings.onboardingDone) showOnboarding();
+    else showToast('Using DailyLog offline on this device');
   });
 
   $('accountPillDesktop').addEventListener('click', () => {
@@ -2100,6 +2614,7 @@
 
   // Init
   populateFoodDatalist();
+  updateQtyUI();
   applyTheme();
   syncSettingsForm();
   $('activeDateInput').value = activeDate;

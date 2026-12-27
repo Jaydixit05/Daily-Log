@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#059669" />
   <meta name="description" content="Daily expense tracker in ₹, protein meal logger, daily goals, notes, and reminders." />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co;" />
   <title>DailyLog — Expenses, Protein &amp; Goals</title>
   <link rel="icon" type="image/svg+xml" href="./icon.svg?v=2" />
   <link rel="manifest" href="./manifest.webmanifest" />
@@ -66,6 +67,128 @@
       <div class="auth-footer-actions">
         <button class="btn btn-ghost btn-block" id="continueOfflineBtn" type="button">Continue offline on this device</button>
         <p class="auth-note">Free &amp; private · Protected by Row-Level Security when synced.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- One-Time New User Onboarding Wizard -->
+  <div class="onboarding-overlay" id="onboardingOverlay" role="dialog" aria-modal="true" aria-labelledby="onbTitle" hidden>
+    <div class="onboarding-card">
+      <div class="onb-steps" aria-hidden="true">
+        <div class="onb-step-dot active" data-onb-dot="1"></div>
+        <div class="onb-step-dot" data-onb-dot="2"></div>
+        <div class="onb-step-dot" data-onb-dot="3"></div>
+      </div>
+
+      <!-- Step 1: Basic profile & Diet -->
+      <div class="onb-step" id="onbStep1">
+        <div class="onb-head">
+          <h2 id="onbTitle">Let's personalize DailyLog</h2>
+          <p>Quick 20-second setup so your meals, goals, and theme fit you. You only do this once.</p>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="onbName">Your name (optional)</label>
+            <input type="text" id="onbName" placeholder="e.g., Jay" autocomplete="given-name" />
+          </div>
+          <div class="field">
+            <label for="onbWeight">Current weight (kg)</label>
+            <input type="number" id="onbWeight" min="25" max="250" step="0.5" value="78" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Diet preference (filters all protein suggestions)</label>
+          <div class="diet-grid" role="group" aria-label="Diet preference">
+            <button class="diet-option" data-onb-diet="veg" type="button">
+              <span class="diet-emoji">🥬</span>
+              <strong>Veg</strong>
+              <span>No meat or eggs</span>
+            </button>
+            <button class="diet-option" data-onb-diet="egg" type="button">
+              <span class="diet-emoji">🥚</span>
+              <strong>Veg + Eggs</strong>
+              <span>Dairy, plants &amp; eggs</span>
+            </button>
+            <button class="diet-option active" data-onb-diet="nonveg" type="button">
+              <span class="diet-emoji">🍗</span>
+              <strong>Non-Veg</strong>
+              <span>All protein sources</span>
+            </button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="onbProteinGoal">Suggested daily protein goal (g)</label>
+          <input type="number" id="onbProteinGoal" min="20" max="400" step="1" value="120" />
+          <div class="field-hint" id="onbProteinHint">Recommended for 78 kg: ~110g–125g / day.</div>
+        </div>
+        <div class="onb-actions">
+          <button class="btn btn-ghost" id="onbSkipBtn" type="button">Skip setup</button>
+          <button class="btn btn-teal" id="onbNext1Btn" type="button">Next →</button>
+        </div>
+      </div>
+
+      <!-- Step 2: Water, Budget & Theme -->
+      <div class="onb-step" id="onbStep2" hidden>
+        <div class="onb-head">
+          <h2>Targets &amp; Theme</h2>
+          <p>Pick your daily hydration target, optional spending limit, and app vibe.</p>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="onbWaterGoal">Daily water goal (Liters)</label>
+            <input type="number" id="onbWaterGoal" min="0.5" max="10" step="0.25" value="3" />
+          </div>
+          <div class="field">
+            <label for="onbBudget">Daily budget (₹, optional)</label>
+            <input type="number" id="onbBudget" min="0" step="50" placeholder="e.g., 500" />
+          </div>
+        </div>
+        <div class="field">
+          <label>App color theme (preview live!)</label>
+          <div class="accent-swatches lg">
+            <button class="swatch active" data-accent-pick="emerald" title="Emerald" aria-label="Emerald theme" type="button"></button>
+            <button class="swatch" data-accent-pick="ocean" title="Ocean Blue" aria-label="Ocean Blue theme" type="button"></button>
+            <button class="swatch" data-accent-pick="sunset" title="Sunset Coral" aria-label="Sunset Coral theme" type="button"></button>
+            <button class="swatch" data-accent-pick="violet" title="Royal Violet" aria-label="Royal Violet theme" type="button"></button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Appearance</label>
+          <div class="segmented" style="width:100%;display:grid;grid-template-columns:1fr 1fr;">
+            <button class="seg-btn active" data-onb-theme="light" type="button">☀ Light</button>
+            <button class="seg-btn" data-onb-theme="dark" type="button">☾ Dark</button>
+          </div>
+        </div>
+        <div class="onb-actions">
+          <button class="btn btn-ghost" id="onbBack2Btn" type="button">← Back</button>
+          <button class="btn btn-teal" id="onbNext2Btn" type="button">Next →</button>
+        </div>
+      </div>
+
+      <!-- Step 3: One-time quick walkthrough -->
+      <div class="onb-step" id="onbStep3" hidden>
+        <div class="onb-head">
+          <h2>You're all set!</h2>
+          <p>Here's a quick one-time guide to how DailyLog works:</p>
+        </div>
+        <div class="onb-guide-list">
+          <div class="onb-guide-item">
+            <span class="onb-guide-num">1</span>
+            <div><strong>Expenses &amp; Monthly Analysis</strong><div class="subtle-text">Add title, ₹ amount, and where spent. Check Overview for your full-month spending breakdown.</div></div>
+          </div>
+          <div class="onb-guide-item">
+            <span class="onb-guide-num">2</span>
+            <div><strong>Protein &amp; Water Tracker</strong><div class="subtle-text">Pick foods filtered to your diet, enter exact grams, save daily staples, and tap quick buttons to track water.</div></div>
+          </div>
+          <div class="onb-guide-item">
+            <span class="onb-guide-num">3</span>
+            <div><strong>Daily Goals, Notes &amp; Reminders</strong><div class="subtle-text">Set repeating daily checklists, pin important notes, and get reminded to log on time.</div></div>
+          </div>
+        </div>
+        <div class="onb-actions">
+          <button class="btn btn-ghost" id="onbBack3Btn" type="button">← Back</button>
+          <button class="btn btn-teal" id="onbFinishBtn" type="button">Start Using DailyLog</button>
+        </div>
       </div>
     </div>
   </div>
@@ -229,7 +352,7 @@
               </div>
               <div class="ring-info">
                 <div class="ring-headline" id="dashProteinRemaining">120g left to reach goal</div>
-                <div class="subtle-text" id="dashMealCount">0 meals logged</div>
+                <div class="subtle-text"><span id="dashMealCount">0 meals logged</span> · <span id="dashWaterMeta">💧 0 / 3.0 L</span></div>
                 <button class="btn btn-teal btn-sm" data-goto="protein" data-focus="mealName" type="button">+ Log Meal</button>
               </div>
             </div>
@@ -270,6 +393,52 @@
             <div class="chart-container" id="proteinChart" aria-label="7-day protein bar chart"></div>
           </article>
         </div>
+
+        <!-- Monthly Expense Analysis -->
+        <article class="card section-card">
+          <div class="section-head">
+            <div>
+              <h2>Monthly Expense Analysis</h2>
+              <p class="section-sub">Full-month spending overview, daily trend &amp; top expenses.</p>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <div class="month-nav" role="group" aria-label="Select month">
+                <button class="icon-btn" id="prevMonthBtn" type="button" aria-label="Previous month">‹</button>
+                <span class="month-label" id="analysisMonthLabel">Dec 2026</span>
+                <button class="icon-btn" id="nextMonthBtn" type="button" aria-label="Next month">›</button>
+              </div>
+              <button class="btn btn-ghost btn-sm" id="exportMonthCsvBtn" type="button">CSV</button>
+            </div>
+          </div>
+
+          <div class="month-kpis">
+            <div class="kpi-tile">
+              <div class="kpi-label">Month Total</div>
+              <div class="kpi-val" id="mKpiTotal">₹0</div>
+            </div>
+            <div class="kpi-tile">
+              <div class="kpi-label">Daily Avg</div>
+              <div class="kpi-val" id="mKpiAvg">₹0</div>
+            </div>
+            <div class="kpi-tile">
+              <div class="kpi-label">Highest Day</div>
+              <div class="kpi-val" id="mKpiMax">₹0</div>
+              <div class="subtle-text" id="mKpiMaxDay" style="font-size:0.72rem;">—</div>
+            </div>
+            <div class="kpi-tile">
+              <div class="kpi-label">Entries</div>
+              <div class="kpi-val" id="mKpiCount">0</div>
+              <div class="subtle-text" id="mKpiBudget" style="font-size:0.72rem;">No limit set</div>
+            </div>
+          </div>
+
+          <div class="month-chart-scroll">
+            <div class="month-bars" id="monthBarsChart" aria-label="Daily spending across selected month"></div>
+          </div>
+
+          <h3 style="margin-bottom:8px;">Top Spending Breakdown</h3>
+          <div class="top-spends-list" id="topSpendsList"></div>
+        </article>
 
         <!-- Recent Activity -->
         <div class="split-grid">
@@ -372,11 +541,24 @@
 
       <!-- VIEW: PROTEIN -->
       <section class="view" id="view-protein" aria-label="Daily protein tracker">
+        <!-- One-Time Quick Guide (shown once, dismissible forever) -->
+        <div class="guide-card" id="proteinGuideCard" hidden>
+          <div>
+            <strong>How to track protein (quick 1-time guide)</strong>
+            <div class="guide-steps">
+              <span><strong>1.</strong> Browse or search a source below (filtered to your diet).</span>
+              <span><strong>2.</strong> Enter exact <strong>grams</strong> or pick a quick chip like <code>200g</code>.</span>
+              <span><strong>3.</strong> Tap <strong>+ Log</strong> to record today, or <strong>+ Staple</strong> to save for daily one-tap logging.</span>
+            </div>
+          </div>
+          <button class="btn btn-teal btn-sm" id="dismissProteinGuideBtn" type="button">Got it</button>
+        </div>
+
         <!-- Protein Progress Header Card -->
         <article class="card protein-hero">
           <div class="protein-hero-top">
             <div>
-              <div class="stat-label">Protein · <span class="active-date-label">Today</span></div>
+              <div class="stat-label">Protein · <span class="active-date-label">Today</span> · <span id="proDietLabel">Non-Veg</span></div>
               <div class="protein-hero-value">
                 <span id="proHeroCurrent">0g</span>
                 <span class="protein-hero-goal">of <span id="proHeroGoal">120g</span></span>
@@ -398,6 +580,27 @@
           </div>
         </article>
 
+        <!-- Water Intake Card -->
+        <article class="card water-card">
+          <div class="water-top">
+            <div>
+              <div class="stat-label">💧 Water Intake · <span class="active-date-label">Today</span></div>
+              <div class="water-value"><span id="waterCurrent">0.00 L</span> <span class="protein-hero-goal">of <span id="waterGoalLabel">3.0 L</span></span></div>
+            </div>
+            <span class="stat-pill" id="waterPctPill" style="background:rgba(14,165,233,0.14);color:#0284c7;">0%</span>
+          </div>
+          <div class="progress-track lg">
+            <div class="water-fill" id="waterBar" style="width: 0%"></div>
+          </div>
+          <div class="water-actions">
+            <button class="water-btn" data-add-water="100" type="button">+100 ml</button>
+            <button class="water-btn" data-add-water="250" type="button">+250 ml (glass)</button>
+            <button class="water-btn" data-add-water="500" type="button">+500 ml (bottle)</button>
+            <button class="water-btn" data-add-water="1000" type="button">+1 L</button>
+            <button class="water-btn minus" data-add-water="-250" type="button">−250 ml</button>
+          </div>
+        </article>
+
         <div class="two-col-layout">
           <!-- Manual Meal Form -->
           <article class="card form-card sticky-card">
@@ -410,29 +613,33 @@
 
               <div class="field">
                 <label for="mealName">Food / Meal <span class="req">*</span></label>
-                <input type="text" id="mealName" list="foodSuggestions" placeholder="e.g., Cooked chicken breast, Boiled eggs" required autocomplete="off" />
+                <input type="text" id="mealName" list="foodSuggestions" placeholder="Search or type a food..." required autocomplete="off" />
                 <datalist id="foodSuggestions"></datalist>
                 <div class="field-hint" id="foodAutoHint">Pick a common food or type anything — protein is editable.</div>
               </div>
 
               <div class="field-row">
                 <div class="field">
-                  <label for="mealQty">Quantity</label>
-                  <input type="number" id="mealQty" value="1" min="0.1" step="0.1" inputmode="decimal" />
+                  <label for="mealQty" id="mealQtyLabel">Weight (grams)</label>
+                  <div class="input-suffix-wrap">
+                    <input type="number" id="mealQty" value="100" min="0.1" step="0.1" inputmode="decimal" placeholder="e.g., 200" />
+                    <span class="input-suffix" id="mealQtySuffix">g</span>
+                  </div>
                 </div>
                 <div class="field">
                   <label for="mealUnit">Unit</label>
                   <select id="mealUnit">
-                    <option value="serving">serving</option>
-                    <option value="g">g (grams)</option>
+                    <option value="g">grams (g)</option>
                     <option value="eggs">eggs</option>
                     <option value="scoop">scoop</option>
+                    <option value="bowl">bowl</option>
                     <option value="cup">cup</option>
                     <option value="piece">piece</option>
-                    <option value="bowl">bowl</option>
+                    <option value="serving">serving</option>
                   </select>
                 </div>
               </div>
+              <div class="qty-chips" id="mealQtyChips"></div>
 
               <div class="field-row">
                 <div class="field">
@@ -469,7 +676,7 @@
             </form>
           </article>
 
-          <!-- Checklist + Logged Meals -->
+          <!-- Checklist + Catalog Browser + Logged Meals -->
           <div class="list-column">
             <!-- Saved Daily Meal Presets -->
             <article class="card section-card">
@@ -481,6 +688,25 @@
                 <button class="btn btn-ghost btn-sm" id="addPresetBtn" type="button">+ New staple</button>
               </div>
               <div class="checklist-grid" id="proteinChecklist"></div>
+            </article>
+
+            <!-- Browse All Protein Sources -->
+            <article class="card section-card">
+              <div class="section-head">
+                <div>
+                  <h2>Protein Sources Catalog</h2>
+                  <p class="section-sub" id="catalogSub">Quick-add meals or save them as daily staples.</p>
+                </div>
+                <input type="search" id="catalogSearch" class="search-input" style="max-width:210px;padding:7px 11px;font-size:0.84rem;" placeholder="Search foods..." aria-label="Search protein sources" />
+              </div>
+              <div class="cat-pills" id="catalogCategories" role="group" aria-label="Protein source category">
+                <button class="cat-pill active" data-cat="all" type="button">All</button>
+                <button class="cat-pill" data-cat="high" type="button">High Protein</button>
+                <button class="cat-pill" data-cat="dairy" type="button">Dairy &amp; Shakes</button>
+                <button class="cat-pill" data-cat="indian" type="button">Indian Meals</button>
+                <button class="cat-pill" data-cat="nuts" type="button">Nuts &amp; Seeds</button>
+              </div>
+              <div class="catalog-grid" id="proteinCatalog"></div>
             </article>
 
             <!-- Logged Meals for Date -->
@@ -640,8 +866,23 @@
                 </div>
 
                 <div class="field">
-                  <label for="setDailyBudget">Daily Expense Budget (<span class="currency-sym">₹</span>, optional)</label>
-                  <input type="number" id="setDailyBudget" min="0" step="10" placeholder="Leave blank for no limit" />
+                  <label for="setDiet">Diet Preference</label>
+                  <select id="setDiet">
+                    <option value="veg">🥬 Pure Veg (no meat or eggs)</option>
+                    <option value="egg">🥚 Veg + Eggs (no meat/fish)</option>
+                    <option value="nonveg">🍗 Non-Veg (all sources)</option>
+                  </select>
+                </div>
+
+                <div class="field-row">
+                  <div class="field">
+                    <label for="setWaterGoal">Daily Water Goal (Liters)</label>
+                    <input type="number" id="setWaterGoal" min="0.5" max="10" step="0.25" value="3" required />
+                  </div>
+                  <div class="field">
+                    <label for="setDailyBudget">Daily Budget (<span class="currency-sym">₹</span>, optional)</label>
+                    <input type="number" id="setDailyBudget" min="0" step="10" placeholder="No limit" />
+                  </div>
                 </div>
 
                 <div class="field">
@@ -668,6 +909,7 @@
                 </div>
 
                 <button class="btn btn-teal btn-block" type="submit">Save Preferences</button>
+                <button class="btn btn-ghost btn-sm btn-block" id="rerunOnboardingBtn" type="button" style="margin-top:8px;">Re-open Setup Guide</button>
               </form>
             </article>
 

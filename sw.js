@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dailylog-v12';
+const CACHE_NAME = 'dailylog-v13';
 const ASSETS = [
   './',
   './index.html',
