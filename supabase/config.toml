@@ -1,0 +1,30 @@
+# DailyLog — Supabase Project Configuration
+# Project ref: ouvoghcsddshvioxcdzc
+project_id = "ouvoghcsddshvioxcdzc"
+
+[api]
+enabled = true
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+major_version = 17
+
+[auth]
+enabled = true
+site_url = "http://127.0.0.1:5173"
+additional_redirect_urls = [
+  "http://127.0.0.1:5173/**",
+  "http://localhost:5173/**"
+]
+enable_signup = true
+
+[auth.email]
+enable_signup = true
+enable_confirmations = true
+
+[auth.external.google]
+enabled = true
+# Add your Google OAuth Client ID and Secret in the Supabase Dashboard (never commit secrets here):
+# https://supabase.com/dashboard/project/ouvoghcsddshvioxcdzc/auth/providers

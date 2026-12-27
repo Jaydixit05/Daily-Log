@@ -1,0 +1,14 @@
+# Environment & secrets (never commit these)
+.env
+.env.local
+.env.*.local
+
+# Node & OS
+node_modules/
+.DS_Store
+Thumbs.db
+*.log
+
+# Supabase local temp state
+supabase/.temp/
+supabase/.branches/

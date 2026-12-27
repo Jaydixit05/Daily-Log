@@ -1,0 +1,17 @@
+{
+  "name": "DailyLog — Expenses & Protein",
+  "short_name": "DailyLog",
+  "description": "Track daily expenses in ₹, protein intake from meals, and daily logging reminders.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#0f766e",
+  "icons": [
+    {
+      "src": "./icon.svg?v=2",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

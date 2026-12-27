@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-accent="emerald">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#059669" />
+  <meta name="description" content="Daily expense tracker in ₹, protein meal logger, daily goals, notes, and reminders." />
+  <title>DailyLog — Expenses, Protein &amp; Goals</title>
+  <link rel="icon" type="image/svg+xml" href="./icon.svg?v=2" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Gmail / Google Login Overlay -->
+  <div class="auth-overlay" id="authOverlay" role="dialog" aria-modal="true" aria-labelledby="authTitle" hidden>
+    <div class="auth-card">
+      <div class="auth-brand">
+        <img src="./icon.svg?v=2" alt="DailyLog logo" class="auth-logo" width="52" height="52" />
+        <h1 id="authTitle">Welcome to DailyLog</h1>
+        <p class="auth-sub">Sign in with Gmail to sync your expenses, protein, daily goals &amp; notes across phone and laptop.</p>
+      </div>
+
+      <div class="auth-alert" id="authMessage" hidden></div>
+
+      <!-- Google OAuth Button -->
+      <button class="btn-google" id="googleLoginBtn" type="button">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
+          <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
+          <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+        </svg>
+        <span>Continue with Google</span>
+      </button>
+
+      <div class="auth-divider"><span>or sign in with Gmail</span></div>
+
+      <!-- Mode Tabs -->
+      <div class="segmented auth-tabs" role="tablist" aria-label="Authentication mode">
+        <button class="seg-btn active" data-auth-mode="signin" type="button" role="tab">Sign In</button>
+        <button class="seg-btn" data-auth-mode="signup" type="button" role="tab">Create Account</button>
+        <button class="seg-btn" data-auth-mode="magic" type="button" role="tab">Magic Link</button>
+      </div>
+
+      <form id="authForm" novalidate>
+        <div class="field">
+          <label for="authEmail">Gmail / Email address</label>
+          <input type="email" id="authEmail" placeholder="you@gmail.com" autocomplete="email" required />
+        </div>
+
+        <div class="field" id="authPasswordField">
+          <label for="authPassword">Password</label>
+          <div class="password-wrap">
+            <input type="password" id="authPassword" placeholder="Enter your password" autocomplete="current-password" minlength="6" />
+            <button class="password-toggle" id="authPwToggle" type="button" aria-label="Show password">Show</button>
+          </div>
+        </div>
+
+        <button class="btn btn-teal btn-block" id="authSubmitBtn" type="submit">Sign In</button>
+      </form>
+
+      <div class="auth-footer-actions">
+        <button class="btn btn-ghost btn-block" id="continueOfflineBtn" type="button">Continue offline on this device</button>
+        <p class="auth-note">Free &amp; private · Protected by Row-Level Security when synced.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Sidebar (Desktop) -->
+    <aside class="sidebar" aria-label="Main navigation">
+      <div class="brand">
+        <img src="./icon.svg?v=2" alt="DailyLog logo" class="brand-icon" width="36" height="36" />
+        <div>
+          <div class="brand-name">DailyLog</div>
+          <div class="brand-sub">Expenses · Protein · Goals</div>
+        </div>
+      </div>
+
+      <nav class="side-nav">
+        <button class="nav-item active" data-view="dashboard" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+          <span>Overview</span>
+        </button>
+        <button class="nav-item" data-view="expenses" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12"/><path d="M6 8h12"/><path d="M6 13l8.5 8"/><path d="M6 13h3a4 4 0 0 0 0-8H6"/></svg>
+          <span>Expenses</span>
+        </button>
+        <button class="nav-item" data-view="protein" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a4 4 0 0 1 4 4v1h1a3 3 0 0 1 0 6h-1v4a5 5 0 0 1-10 0v-4H5a3 3 0 0 1 0-6h1V6a4 4 0 0 1 4-4z"/></svg>
+          <span>Protein</span>
+        </button>
+        <button class="nav-item" data-view="notes" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+          <span>Notes</span>
+        </button>
+        <button class="nav-item" data-view="reminders" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span>Reminders</span>
+          <span class="nav-badge" id="reminderBadge" hidden>0</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="account-pill" id="accountPillDesktop" type="button" title="Account & Cloud Sync">
+          <span class="account-avatar" id="accountAvatarDesktop">G</span>
+          <span class="account-info">
+            <span class="account-name" id="accountNameDesktop">Sign in with Gmail</span>
+            <span class="account-status" id="accountStatusDesktop">
+              <span class="sync-dot offline" id="syncDotDesktop"></span>
+              <span id="syncTextDesktop">Local only</span>
+            </span>
+          </span>
+        </button>
+        <div class="accent-row" role="group" aria-label="Accent color">
+          <span class="accent-label">Color</span>
+          <div class="accent-swatches">
+            <button class="swatch active" data-accent-pick="emerald" title="Emerald" aria-label="Emerald theme" type="button"></button>
+            <button class="swatch" data-accent-pick="ocean" title="Ocean Blue" aria-label="Ocean Blue theme" type="button"></button>
+            <button class="swatch" data-accent-pick="sunset" title="Sunset Coral" aria-label="Sunset Coral theme" type="button"></button>
+            <button class="swatch" data-accent-pick="violet" title="Royal Violet" aria-label="Royal Violet theme" type="button"></button>
+          </div>
+        </div>
+        <button class="theme-toggle" id="themeToggleDesktop" type="button" aria-label="Toggle color theme">
+          <span class="theme-icon" aria-hidden="true">☾</span>
+          <span class="theme-label">Dark mode</span>
+        </button>
+        <div class="storage-note">Saved locally on this device</div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Top Header -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="mobile-brand">
+            <img src="./icon.svg?v=2" alt="DailyLog logo" width="28" height="28" />
+            <span>DailyLog</span>
+          </div>
+          <h1 class="page-title" id="pageTitle">Overview</h1>
+        </div>
+
+        <div class="topbar-right">
+          <div class="date-switcher" role="group" aria-label="Select date">
+            <button class="icon-btn" id="prevDateBtn" type="button" aria-label="Previous day">‹</button>
+            <input type="date" id="activeDateInput" class="date-input" aria-label="Active date" />
+            <button class="icon-btn" id="nextDateBtn" type="button" aria-label="Next day">›</button>
+            <button class="chip-btn" id="todayBtn" type="button">Today</button>
+          </div>
+          <button class="icon-btn mobile-only" id="accountBtnMobile" type="button" aria-label="Account & Sign in" title="Sign in">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </button>
+          <button class="icon-btn mobile-only" id="themeToggleMobile" type="button" aria-label="Toggle color theme">☾</button>
+        </div>
+      </header>
+
+      <!-- Active Due Reminder Banner -->
+      <div class="reminder-banner" id="dueReminderBanner" hidden>
+        <div class="reminder-banner-content">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <div>
+            <strong id="dueReminderTitle">Time to log your daily meal!</strong>
+            <div class="reminder-banner-sub" id="dueReminderSub">Don't forget to record today's protein intake.</div>
+          </div>
+        </div>
+        <div class="reminder-banner-actions">
+          <button class="btn btn-sm btn-primary" id="dueReminderLogBtn" type="button">Open Protein Log</button>
+          <button class="btn btn-sm btn-ghost" id="dueReminderDismissBtn" type="button">Dismiss</button>
+        </div>
+      </div>
+
+      <!-- VIEW: DASHBOARD -->
+      <section class="view active" id="view-dashboard" aria-label="Daily overview">
+        <div class="hero-grid">
+          <!-- Expense Summary Card -->
+          <article class="card stat-card accent-indigo">
+            <div class="stat-header">
+              <div class="stat-label-group">
+                <span class="stat-icon indigo" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12"/><path d="M6 8h12"/><path d="M6 13l8.5 8"/><path d="M6 13h3a4 4 0 0 0 0-8H6"/></svg>
+                </span>
+                <span class="stat-label">Spent · <span class="active-date-label">Today</span></span>
+              </div>
+              <span class="stat-pill" id="dashExpenseCount">0 items</span>
+            </div>
+            <div class="stat-value" id="dashSpendTotal">₹0</div>
+            <div class="stat-meta" id="dashBudgetMeta">No daily budget set</div>
+            <div class="progress-track" id="dashBudgetTrack" hidden>
+              <div class="progress-fill indigo" id="dashBudgetFill" style="width: 0%"></div>
+            </div>
+            <div class="card-actions">
+              <button class="btn btn-primary btn-sm" data-goto="expenses" data-focus="expTitle" type="button">+ Add Expense</button>
+              <span class="subtle-text" id="dashMonthSpend">This month: ₹0</span>
+            </div>
+          </article>
+
+          <!-- Protein Summary Card -->
+          <article class="card stat-card accent-teal">
+            <div class="stat-header">
+              <div class="stat-label-group">
+                <span class="stat-icon teal" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                </span>
+                <span class="stat-label">Protein · <span class="active-date-label">Today</span></span>
+              </div>
+              <span class="stat-pill teal" id="dashProteinPct">0%</span>
+            </div>
+            <div class="protein-ring-row">
+              <div class="ring-wrap" aria-hidden="true">
+                <svg class="ring-svg" viewBox="0 0 100 100">
+                  <defs>
+                    <linearGradient id="proteinRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="var(--teal)" />
+                      <stop offset="100%" stop-color="var(--teal-light)" />
+                    </linearGradient>
+                  </defs>
+                  <circle class="ring-bg" cx="50" cy="50" r="42" />
+                  <circle class="ring-progress" id="dashProteinRing" cx="50" cy="50" r="42" stroke="url(#proteinRingGrad)" stroke-dasharray="263.89" stroke-dashoffset="263.89" />
+                </svg>
+                <div class="ring-center">
+                  <span class="ring-value" id="dashProteinTotal">0g</span>
+                  <span class="ring-sub" id="dashProteinGoal">/ 120g</span>
+                </div>
+              </div>
+              <div class="ring-info">
+                <div class="ring-headline" id="dashProteinRemaining">120g left to reach goal</div>
+                <div class="subtle-text" id="dashMealCount">0 meals logged</div>
+                <button class="btn btn-teal btn-sm" data-goto="protein" data-focus="mealName" type="button">+ Log Meal</button>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Daily Routine Quick Checklist -->
+        <article class="card section-card">
+          <div class="section-head">
+            <div>
+              <h2>Daily Protein Checklist</h2>
+              <p class="section-sub">Tap <strong>Log</strong> once you've eaten each meal — nothing is added automatically.</p>
+            </div>
+            <button class="btn btn-ghost btn-sm" data-goto="protein" type="button">Manage</button>
+          </div>
+          <div class="checklist-grid" id="dashChecklist"></div>
+        </article>
+
+        <!-- 7-Day Charts -->
+        <div class="charts-grid">
+          <article class="card section-card">
+            <div class="section-head">
+              <div>
+                <h2>7-Day Spending</h2>
+                <p class="section-sub" id="weekSpendSummary">Last 7 days total: ₹0</p>
+              </div>
+            </div>
+            <div class="chart-container" id="spendChart" aria-label="7-day spending bar chart"></div>
+          </article>
+
+          <article class="card section-card">
+            <div class="section-head">
+              <div>
+                <h2>7-Day Protein</h2>
+                <p class="section-sub" id="weekProteinSummary">Average: 0g / day</p>
+              </div>
+            </div>
+            <div class="chart-container" id="proteinChart" aria-label="7-day protein bar chart"></div>
+          </article>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="split-grid">
+          <article class="card section-card">
+            <div class="section-head">
+              <h2>Expenses (<span class="active-date-label">Today</span>)</h2>
+              <button class="btn btn-ghost btn-sm" data-goto="expenses" type="button">View all</button>
+            </div>
+            <div class="item-list compact" id="dashExpenseList"></div>
+          </article>
+
+          <article class="card section-card">
+            <div class="section-head">
+              <h2>Meals (<span class="active-date-label">Today</span>)</h2>
+              <button class="btn btn-ghost btn-sm" data-goto="protein" type="button">View all</button>
+            </div>
+            <div class="item-list compact" id="dashMealList"></div>
+          </article>
+        </div>
+
+        <article class="card section-card">
+          <div class="section-head">
+            <div>
+              <h2>Notes &amp; Daily Goals</h2>
+              <p class="section-sub" id="dashGoalsMeta">Pinned notes &amp; goals for today.</p>
+            </div>
+            <button class="btn btn-ghost btn-sm" data-goto="notes" data-focus="goalInput" type="button">+ New Goal / Note</button>
+          </div>
+          <div class="dash-goal-strip" id="dashGoalList"></div>
+          <div class="notes-grid" id="dashNoteList"></div>
+        </article>
+      </section>
+
+      <!-- VIEW: EXPENSES -->
+      <section class="view" id="view-expenses" aria-label="Daily expenses">
+        <div class="two-col-layout">
+          <!-- Expense Form -->
+          <article class="card form-card sticky-card">
+            <div class="form-head">
+              <h2 id="expFormTitle">Add Expense</h2>
+              <button class="btn btn-ghost btn-sm" id="expCancelEditBtn" type="button" hidden>Cancel</button>
+            </div>
+            <form id="expenseForm" novalidate>
+              <input type="hidden" id="expEditId" />
+              <div class="field">
+                <label for="expTitle">Title <span class="req">*</span></label>
+                <input type="text" id="expTitle" placeholder="e.g., Chicken breast, Metro pass, Lunch" required autocomplete="off" />
+              </div>
+
+              <div class="field">
+                <label for="expAmount">Amount (<span class="currency-sym">₹</span>) <span class="req">*</span></label>
+                <div class="input-prefix-wrap">
+                  <span class="input-prefix currency-sym">₹</span>
+                  <input type="number" id="expAmount" placeholder="0" min="0.01" step="0.01" inputmode="decimal" required />
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="expDesc">Description / Where spent</label>
+                <textarea id="expDesc" rows="3" placeholder="e.g., Bought 500g from local meat shop, or paid via UPI at cafe"></textarea>
+              </div>
+
+              <div class="field">
+                <label for="expDate">Date</label>
+                <input type="date" id="expDate" required />
+              </div>
+
+              <button class="btn btn-primary btn-block" id="expSubmitBtn" type="submit">Add Expense</button>
+            </form>
+          </article>
+
+          <!-- Expense List -->
+          <div class="list-column">
+            <article class="card summary-strip">
+              <div>
+                <div class="subtle-text" id="expRangeLabel">Total for selected day</div>
+                <div class="summary-big" id="expFilteredTotal">₹0</div>
+              </div>
+              <div class="summary-right">
+                <span class="stat-pill" id="expFilteredCount">0 entries</span>
+                <button class="btn btn-ghost btn-sm" id="exportExpensesCsvBtn" type="button">Export CSV</button>
+              </div>
+            </article>
+
+            <article class="card section-card">
+              <div class="toolbar">
+                <input type="search" id="expSearch" class="search-input" placeholder="Search title or description..." aria-label="Search expenses" />
+                <div class="segmented" role="group" aria-label="Expense filter range">
+                  <button class="seg-btn active" data-exp-range="day" type="button">Day</button>
+                  <button class="seg-btn" data-exp-range="7d" type="button">7D</button>
+                  <button class="seg-btn" data-exp-range="30d" type="button">30D</button>
+                  <button class="seg-btn" data-exp-range="all" type="button">All</button>
+                </div>
+              </div>
+              <div class="item-list" id="expenseList"></div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: PROTEIN -->
+      <section class="view" id="view-protein" aria-label="Daily protein tracker">
+        <!-- Protein Progress Header Card -->
+        <article class="card protein-hero">
+          <div class="protein-hero-top">
+            <div>
+              <div class="stat-label">Protein · <span class="active-date-label">Today</span></div>
+              <div class="protein-hero-value">
+                <span id="proHeroCurrent">0g</span>
+                <span class="protein-hero-goal">of <span id="proHeroGoal">120g</span></span>
+              </div>
+            </div>
+            <div class="protein-hero-stats">
+              <div class="mini-stat">
+                <span class="mini-label">Remaining</span>
+                <strong id="proHeroRemaining">120g</strong>
+              </div>
+              <div class="mini-stat">
+                <span class="mini-label">Completion</span>
+                <strong id="proHeroPct">0%</strong>
+              </div>
+            </div>
+          </div>
+          <div class="progress-track lg">
+            <div class="progress-fill teal" id="proHeroBar" style="width: 0%"></div>
+          </div>
+        </article>
+
+        <div class="two-col-layout">
+          <!-- Manual Meal Form -->
+          <article class="card form-card sticky-card">
+            <div class="form-head">
+              <h2 id="mealFormTitle">Log Meal Manually</h2>
+              <button class="btn btn-ghost btn-sm" id="mealCancelEditBtn" type="button" hidden>Cancel</button>
+            </div>
+            <form id="mealForm" novalidate>
+              <input type="hidden" id="mealEditId" />
+
+              <div class="field">
+                <label for="mealName">Food / Meal <span class="req">*</span></label>
+                <input type="text" id="mealName" list="foodSuggestions" placeholder="e.g., Cooked chicken breast, Boiled eggs" required autocomplete="off" />
+                <datalist id="foodSuggestions"></datalist>
+                <div class="field-hint" id="foodAutoHint">Pick a common food or type anything — protein is editable.</div>
+              </div>
+
+              <div class="field-row">
+                <div class="field">
+                  <label for="mealQty">Quantity</label>
+                  <input type="number" id="mealQty" value="1" min="0.1" step="0.1" inputmode="decimal" />
+                </div>
+                <div class="field">
+                  <label for="mealUnit">Unit</label>
+                  <select id="mealUnit">
+                    <option value="serving">serving</option>
+                    <option value="g">g (grams)</option>
+                    <option value="eggs">eggs</option>
+                    <option value="scoop">scoop</option>
+                    <option value="cup">cup</option>
+                    <option value="piece">piece</option>
+                    <option value="bowl">bowl</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field-row">
+                <div class="field">
+                  <label for="mealProtein">Protein (g) <span class="req">*</span></label>
+                  <input type="number" id="mealProtein" placeholder="e.g., 62" min="0" step="0.1" inputmode="decimal" required />
+                </div>
+                <div class="field">
+                  <label for="mealSlot">Meal time</label>
+                  <select id="mealSlot">
+                    <option value="Breakfast">Breakfast</option>
+                    <option value="Lunch">Lunch</option>
+                    <option value="Snack">Snack</option>
+                    <option value="Dinner">Dinner</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="mealNotes">Notes (optional)</label>
+                <input type="text" id="mealNotes" placeholder="e.g., Post-workout, air-fried" />
+              </div>
+
+              <div class="field">
+                <label for="mealDate">Date</label>
+                <input type="date" id="mealDate" required />
+              </div>
+
+              <label class="checkbox-row">
+                <input type="checkbox" id="saveAsPresetCheck" />
+                <span>Also save to my daily meal checklist</span>
+              </label>
+
+              <button class="btn btn-teal btn-block" id="mealSubmitBtn" type="submit">Log Meal</button>
+            </form>
+          </article>
+
+          <!-- Checklist + Logged Meals -->
+          <div class="list-column">
+            <!-- Saved Daily Meal Presets -->
+            <article class="card section-card">
+              <div class="section-head">
+                <div>
+                  <h2>Daily Meal Checklist</h2>
+                  <p class="section-sub">Your staple foods for manual one-tap daily logging.</p>
+                </div>
+                <button class="btn btn-ghost btn-sm" id="addPresetBtn" type="button">+ New staple</button>
+              </div>
+              <div class="checklist-grid" id="proteinChecklist"></div>
+            </article>
+
+            <!-- Logged Meals for Date -->
+            <article class="card section-card">
+              <div class="section-head">
+                <div>
+                  <h2>Logged Meals (<span class="active-date-label">Today</span>)</h2>
+                  <p class="section-sub" id="mealListSub">0 entries logged</p>
+                </div>
+                <button class="btn btn-ghost btn-sm" id="exportProteinCsvBtn" type="button">Export CSV</button>
+              </div>
+              <div class="item-list" id="mealList"></div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: NOTES -->
+      <section class="view" id="view-notes" aria-label="Daily notes">
+        <div class="two-col-layout">
+          <article class="card form-card sticky-card">
+            <div class="form-head">
+              <h2 id="noteFormTitle">Add Note</h2>
+              <button class="btn btn-ghost btn-sm" id="noteCancelEditBtn" type="button" hidden>Cancel</button>
+            </div>
+            <form id="noteForm" novalidate>
+              <input type="hidden" id="noteEditId" />
+              <div class="field">
+                <label for="noteTitle">Title (optional)</label>
+                <input type="text" id="noteTitle" placeholder="e.g., Grocery list, Workout note" autocomplete="off" />
+              </div>
+              <div class="field">
+                <label for="noteBody">Note <span class="req">*</span></label>
+                <textarea id="noteBody" rows="6" placeholder="Write anything you want to remember..." required></textarea>
+              </div>
+              <div class="field">
+                <label for="noteDate">Date</label>
+                <input type="date" id="noteDate" required />
+              </div>
+              <label class="checkbox-row">
+                <input type="checkbox" id="notePinned" />
+                <span>Pin this note to the top</span>
+              </label>
+              <button class="btn btn-primary btn-block" id="noteSubmitBtn" type="submit">Save Note</button>
+            </form>
+          </article>
+
+          <div class="list-column">
+            <!-- Daily Goals Card inside Notes -->
+            <article class="card section-card">
+              <div class="section-head">
+                <div>
+                  <h2>Daily Goals · <span class="active-date-label">Today</span></h2>
+                  <p class="section-sub" id="goalsSummary">0 of 0 completed</p>
+                </div>
+                <span class="stat-pill teal" id="goalsPctPill">0%</span>
+              </div>
+              <div class="progress-track" style="margin-bottom:12px;">
+                <div class="progress-fill teal" id="goalsProgressBar" style="width: 0%"></div>
+              </div>
+              <form id="goalForm" class="goal-add-row" novalidate>
+                <input type="text" id="goalInput" class="search-input" placeholder="Add a daily goal (e.g., Drink 3L water, 8k steps)" autocomplete="off" required />
+                <label class="goal-repeat-label" title="Show this goal every day">
+                  <input type="checkbox" id="goalRepeat" checked />
+                  <span>Daily</span>
+                </label>
+                <button class="btn btn-teal btn-sm" type="submit">+ Add</button>
+              </form>
+              <div class="goal-list" id="goalList"></div>
+            </article>
+
+            <article class="card section-card">
+              <div class="toolbar">
+                <input type="search" id="noteSearch" class="search-input" placeholder="Search notes..." aria-label="Search notes" />
+                <div class="segmented" role="group" aria-label="Note filter">
+                  <button class="seg-btn active" data-note-range="all" type="button">All</button>
+                  <button class="seg-btn" data-note-range="day" type="button">Day</button>
+                  <button class="seg-btn" data-note-range="pinned" type="button">Pinned</button>
+                </div>
+              </div>
+              <div class="notes-grid" id="noteList"></div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: REMINDERS & SETTINGS -->
+      <section class="view" id="view-reminders" aria-label="Reminders and settings">
+        <div class="two-col-layout">
+          <!-- Reminders Column -->
+          <div class="list-column">
+            <article class="card section-card">
+              <div class="section-head">
+                <div>
+                  <h2>Daily Reminders</h2>
+                  <p class="section-sub">Get reminded to manually log meals like chicken breast &amp; boiled eggs.</p>
+                </div>
+              </div>
+
+              <div class="notif-status-box" id="notifStatusBox">
+                <div>
+                  <strong id="notifStatusTitle">Browser notifications</strong>
+                  <div class="subtle-text" id="notifStatusSub">Enable alerts to get popped reminders while this app is open.</div>
+                </div>
+                <div class="notif-actions">
+                  <button class="btn btn-primary btn-sm" id="enableNotifBtn" type="button">Enable Alerts</button>
+                  <button class="btn btn-ghost btn-sm" id="testNotifBtn" type="button">Test</button>
+                </div>
+              </div>
+
+              <div class="calendar-export-box">
+                <div>
+                  <strong>Want reliable phone/PC alerts even when closed?</strong>
+                  <div class="subtle-text">Download a recurring daily <code>.ics</code> reminder file for Google Calendar, Apple Calendar, or Outlook.</div>
+                </div>
+                <button class="btn btn-teal btn-sm" id="exportIcsBtn" type="button">Download .ics Reminders</button>
+              </div>
+
+              <div class="item-list" id="reminderList"></div>
+
+              <form id="reminderForm" class="inline-add-form">
+                <h3>Add Reminder</h3>
+                <div class="field-row">
+                  <div class="field">
+                    <label for="remTime">Time</label>
+                    <input type="time" id="remTime" value="19:30" required />
+                  </div>
+                  <div class="field" style="flex: 2">
+                    <label for="remLabel">Label</label>
+                    <input type="text" id="remLabel" placeholder="e.g., Log evening protein" required />
+                  </div>
+                </div>
+                <button class="btn btn-primary btn-sm" type="submit">+ Add Daily Reminder</button>
+              </form>
+            </article>
+          </div>
+
+          <!-- Settings & Data Column -->
+          <div class="list-column">
+            <article class="card section-card">
+              <h2>Goals &amp; Preferences</h2>
+              <form id="settingsForm">
+                <div class="field-row">
+                  <div class="field">
+                    <label for="setBodyWeight">Current Weight (kg)</label>
+                    <input type="number" id="setBodyWeight" min="20" max="300" step="0.5" value="78" required />
+                  </div>
+                  <div class="field">
+                    <label for="setProteinGoal">Daily Protein Goal (g)</label>
+                    <input type="number" id="setProteinGoal" min="10" max="500" step="1" value="120" required />
+                  </div>
+                </div>
+                <div class="field-hint" id="weightProteinHint" style="margin-top:-6px;margin-bottom:10px;">At 78 kg: ~109g–140g/day typical target (default 121g).</div>
+                <div style="display:flex;gap:6px;margin-bottom:13px;">
+                  <button class="chip-btn" data-quick-goal="110" type="button">Set 110g</button>
+                  <button class="chip-btn" data-quick-goal="120" type="button">Set 120g</button>
+                </div>
+
+                <div class="field">
+                  <label for="setDailyBudget">Daily Expense Budget (<span class="currency-sym">₹</span>, optional)</label>
+                  <input type="number" id="setDailyBudget" min="0" step="10" placeholder="Leave blank for no limit" />
+                </div>
+
+                <div class="field">
+                  <label for="setCurrency">Currency Symbol</label>
+                  <input type="text" id="setCurrency" maxlength="4" value="₹" required />
+                </div>
+
+                <div class="field">
+                  <label for="setTheme">Theme</label>
+                  <select id="setTheme">
+                    <option value="light">Light</option>
+                    <option value="dark">Dark</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label>Accent Color</label>
+                  <div class="accent-swatches lg">
+                    <button class="swatch active" data-accent-pick="emerald" title="Emerald" aria-label="Emerald theme" type="button"></button>
+                    <button class="swatch" data-accent-pick="ocean" title="Ocean Blue" aria-label="Ocean Blue theme" type="button"></button>
+                    <button class="swatch" data-accent-pick="sunset" title="Sunset Coral" aria-label="Sunset Coral theme" type="button"></button>
+                    <button class="swatch" data-accent-pick="violet" title="Royal Violet" aria-label="Royal Violet theme" type="button"></button>
+                  </div>
+                </div>
+
+                <button class="btn btn-teal btn-block" type="submit">Save Preferences</button>
+              </form>
+            </article>
+
+            <article class="card section-card">
+              <div class="section-head">
+                <div>
+                  <h2>Gmail Login &amp; Cloud Sync</h2>
+                  <p class="section-sub">Sync phone &amp; laptop automatically using your free Supabase account.</p>
+                </div>
+                <span class="stat-pill" id="cloudSyncBadge">Local only</span>
+              </div>
+
+              <div class="cloud-account-box" id="cloudAccountBox">
+                <div class="cloud-account-row">
+                  <span class="account-avatar lg" id="cloudAvatar">G</span>
+                  <div class="cloud-account-meta">
+                    <strong id="cloudAccountEmail">Not signed in</strong>
+                    <div class="subtle-text" id="cloudAccountHint">Sign in with Gmail / Google to sync across devices.</div>
+                  </div>
+                </div>
+                <div class="button-row">
+                  <button class="btn btn-teal btn-sm" id="openLoginBtn" type="button">Open Gmail Login</button>
+                  <button class="btn btn-ghost btn-sm" id="syncNowBtn" type="button" hidden>Sync Now</button>
+                  <button class="btn btn-danger btn-sm" id="signOutBtn" type="button" hidden>Sign Out</button>
+                </div>
+              </div>
+            </article>
+
+            <article class="card section-card">
+              <h2>Backup &amp; Data</h2>
+              <p class="section-sub">Everything is stored privately in your browser's local storage. Export backups anytime.</p>
+              <div class="button-stack">
+                <button class="btn btn-ghost btn-block" id="exportJsonBtn" type="button">Download Full Backup (JSON)</button>
+                <label class="btn btn-ghost btn-block file-btn">
+                  <span>Restore from Backup (JSON)</span>
+                  <input type="file" id="importJsonInput" accept=".json,application/json" hidden />
+                </label>
+                <button class="btn btn-danger btn-block" id="clearAllDataBtn" type="button">Reset All Data</button>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation (Mobile) -->
+    <nav class="bottom-nav" aria-label="Mobile navigation">
+      <button class="nav-item active" data-view="dashboard" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+        <span>Home</span>
+      </button>
+      <button class="nav-item" data-view="expenses" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12"/><path d="M6 8h12"/><path d="M6 13l8.5 8"/><path d="M6 13h3a4 4 0 0 0 0-8H6"/></svg>
+        <span>Expenses</span>
+      </button>
+      <button class="nav-item" data-view="protein" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a4 4 0 0 1 4 4v1h1a3 3 0 0 1 0 6h-1v4a5 5 0 0 1-10 0v-4H5a3 3 0 0 1 0-6h1V6a4 4 0 0 1 4-4z"/></svg>
+        <span>Protein</span>
+      </button>
+      <button class="nav-item" data-view="notes" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+        <span>Notes</span>
+      </button>
+      <button class="nav-item" data-view="reminders" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span>Reminders</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Modal: Add/Edit Daily Meal Preset -->
+  <div class="modal-backdrop" id="presetModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="presetModalTitle">
+      <div class="form-head">
+        <h2 id="presetModalTitle">New Daily Meal Staple</h2>
+        <button class="icon-btn" id="closePresetModalBtn" type="button" aria-label="Close">×</button>
+      </div>
+      <form id="presetForm">
+        <input type="hidden" id="presetEditId" />
+        <div class="field">
+          <label for="presetName">Meal name <span class="req">*</span></label>
+          <input type="text" id="presetName" placeholder="e.g., 200g Cooked Chicken Breast" required />
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="presetQty">Quantity</label>
+            <input type="number" id="presetQty" value="1" min="0.1" step="0.1" required />
+          </div>
+          <div class="field">
+            <label for="presetUnit">Unit</label>
+            <select id="presetUnit">
+              <option value="serving">serving</option>
+              <option value="g">g</option>
+              <option value="eggs">eggs</option>
+              <option value="scoop">scoop</option>
+              <option value="cup">cup</option>
+              <option value="piece">piece</option>
+              <option value="bowl">bowl</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="presetProtein">Protein (g) <span class="req">*</span></label>
+            <input type="number" id="presetProtein" min="0" step="0.1" required />
+          </div>
+          <div class="field">
+            <label for="presetSlot">Meal time</label>
+            <select id="presetSlot">
+              <option value="Breakfast">Breakfast</option>
+              <option value="Lunch">Lunch</option>
+              <option value="Snack">Snack</option>
+              <option value="Dinner">Dinner</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-ghost" id="cancelPresetModalBtn" type="button">Cancel</button>
+          <button class="btn btn-teal" type="submit">Save Staple</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden>
+    <span id="toastMessage"></span>
+    <button class="toast-undo" id="toastUndoBtn" type="button" hidden>Undo</button>
+  </div>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
